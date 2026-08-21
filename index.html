@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Xtinh iOS AI</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    min-height:100vh;
+    background:
+        radial-gradient(circle at 20% 10%,#ff4500 0,transparent 25%),
+        radial-gradient(circle at 90% 90%,#7c00ff 0,transparent 30%),
+        #050505;
+    color:#fff;
+}
+
+.app{
+    width:100%;
+    max-width:900px;
+    height:100vh;
+    margin:auto;
+    display:flex;
+    flex-direction:column;
+    background:#090909;
+}
+
+header{
+    height:80px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    padding:10px 18px;
+    background:linear-gradient(90deg,#180805,#251008);
+    border-bottom:1px solid #ff4d00;
+}
+
+.avatar{
+    width:55px;
+    height:55px;
+    border-radius:50%;
+    margin-right:13px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:28px;
+    background:linear-gradient(135deg,#ff4500,#8b00ff);
+    border:2px solid #ff6500;
+    box-shadow:0 0 18px #ff4500;
+}
+
+.name{
+    font-size:21px;
+    font-weight:bold;
+    color:#ff7b00;
+}
+
+.status{
+    margin-top:4px;
+    font-size:12px;
+    color:#4dff88;
+}
+
+#chat{
+    flex:1;
+    overflow-y:auto;
+    padding:18px;
+}
+
+.message{
+    display:flex;
+    margin-bottom:16px;
+}
+
+.user{
+    justify-content:flex-end;
+}
+
+.bubble{
+    max-width:80%;
+    padding:13px 16px;
+    border-radius:17px;
+    line-height:1.5;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+}
+
+.bot .bubble{
+    background:#171717;
+    border:1px solid #333;
+}
+
+.user .bubble{
+    background:linear-gradient(135deg,#ff4300,#ff8500);
+}
+
+.bot-icon{
+    width:34px;
+    height:34px;
+    min-width:34px;
+    margin-right:8px;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#ff4500,#7c00ff);
+}
+
+.bottom{
+    padding:12px;
+    background:#0d0d0d;
+    border-top:1px solid #292929;
+}
+
+.input-row{
+    display:flex;
+    gap:8px;
+}
+
+input{
+    width:100%;
+    min-width:0;
+    padding:14px;
+    border-radius:14px;
+    outline:none;
+    border:1px solid #333;
+    background:#181818;
+    color:#fff;
+    font-size:15px;
+}
+
+input:focus{
+    border-color:#ff4d00;
+}
+
+.send{
+    width:55px;
+    border:0;
+    border-radius:14px;
+    color:#fff;
+    background:linear-gradient(135deg,#ff4300,#ff8500);
+    font-size:20px;
+    cursor:pointer;
+}
+
+.buttons{
+    display:flex;
+    gap:8px;
+    margin-top:8px;
+}
+
+.small-btn{
+    padding:8px 11px;
+    border-radius:9px;
+    border:1px solid #333;
+    background:#161616;
+    color:#ddd;
+    font-size:12px;
+    cursor:pointer;
+}
+
+.small-btn:hover{
+    border-color:#ff4d00;
+}
+
+.typing{
+    display:flex;
+    gap:4px;
+}
+
+.typing span{
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#ff6500;
+    animation:typing 1s infinite;
+}
+
+.typing span:nth-child(2){
+    animation-delay:.15s;
+}
+
+.typing span:nth-child(3){
+    animation-delay:.3s;
+}
+
+@keyframes typing{
+    0%,80%,100%{
+        transform:translateY(0);
+    }
+
+    40%{
+        transform:translateY(-6px);
+    }
+}
+
+@media(max-width:600px){
+
+    .app{
+        height:100vh;
+    }
+
+    .bubble{
+        max-width:88%;
+    }
+
+    header{
+        height:72px;
+    }
+
+    .avatar{
+        width:48px;
+        height:48px;
+        min-width:48px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+
+    <div class="avatar">🤖</div>
+
+    <div>
+        <div class="name">🔥 Xtinh iOS</div>
+        <div class="status">● Admin XtinhIOS</div>
+    </div>
+
+</header>
+
+<div id="chat"></div>
+
+<div class="bottom">
+
+    <div class="input-row">
+
+        <input
+            id="input"
+            type="text"
+            placeholder="Hỏi Xtinh iOS..."
+            autocomplete="off"
+        >
+
+        <button
+            class="send"
+            id="send">
+            ➤
+        </button>
+
+    </div>
+
+    <div class="buttons">
+
+        <button class="small-btn" id="clear">
+            🗑 Xóa chat
+        </button>
+
+        <button class="small-btn" id="voice">
+            🎤 Giọng nói
+        </button>
+
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+const send = document.getElementById("send");
+const clear = document.getElementById("clear");
+const voiceBtn = document.getElementById("voice");
+
+function escapeHTML(text){
+
+    const div = document.createElement("div");
+
+    div.textContent = text;
+
+    return div.innerHTML;
+}
+
+function addMessage(text,type){
+
+    const message = document.createElement("div");
+
+    message.className =
+        "message " + type;
+
+    if(type === "bot"){
+
+        message.innerHTML =
+            '<div class="bot-icon">🤖</div>' +
+            '<div class="bubble">' +
+            escapeHTML(text) +
+            '</div>';
+
+    }else{
+
+        message.innerHTML =
+            '<div class="bubble">' +
+            escapeHTML(text) +
+            '</div>';
+
+    }
+
+    chat.appendChild(message);
+
+    chat.scrollTop =
+        chat.scrollHeight;
+}
+
+function showTyping(){
+
+    const message =
+        document.createElement("div");
+
+    message.id = "typingMessage";
+
+    message.className =
+        "message bot";
+
+    message.innerHTML = `
+        <div class="bot-icon">🤖</div>
+        <div class="bubble">
+            <div class="typing">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    `;
+
+    chat.appendChild(message);
+
+    chat.scrollTop =
+        chat.scrollHeight;
+}
+
+function hideTyping(){
+
+    const message =
+        document.getElementById(
+            "typingMessage"
+        );
+
+    if(message){
+        message.remove();
+    }
+}
+
+function answer(question){
+
+    const q =
+        question
+        .toLowerCase()
+        .trim();
+
+    if(
+        q.includes("xin chào") ||
+        q === "chào" ||
+        q.includes("hello") ||
+        q === "hi"
+    ){
+        return "Xin chào 🔥 Mình là Xtinh iOS 🤖. Bạn muốn hỏi gì?";
+    }
+
+    if(
+        q.includes("tên bạn") ||
+        q.includes("bạn tên gì")
+    ){
+        return "Mình tên là Xtinh iOS 🔥.";
+    }
+
+    if(q.includes("free fire")){
+
+        return "🔥 Free Fire! Bạn có thể hỏi mình về nhân vật, vũ khí, chiến thuật, cách chơi hoặc thiết lập game.";
+    }
+
+    if(q.includes("html")){
+
+        return "HTML dùng để xây dựng cấu trúc website. CSS tạo giao diện và JavaScript tạo chức năng tương tác.";
+    }
+
+    if(
+        q.includes("css") ||
+        q.includes("javascript") ||
+        q.includes("javascript")
+    ){
+
+        return "CSS dùng để thiết kế website, còn JavaScript giúp website có chức năng tương tác.";
+    }
+
+    if(
+        q.includes("ai") ||
+        q.includes("trí tuệ nhân tạo")
+    ){
+
+        return "AI là trí tuệ nhân tạo. Bản HTML này đang chạy độc lập nên chưa kết nối AI trực tuyến.";
+    }
+
+    if(q.includes("cảm ơn")){
+
+        return "Không có gì 😎🔥";
+    }
+
+    if(
+        q.includes("mấy giờ") ||
+        q.includes("giờ hiện tại")
+    ){
+
+        return "Bây giờ là " +
+            new Date().toLocaleTimeString(
+                "vi-VN"
+            );
+    }
+
+    return "Xtinh iOS đã nhận câu hỏi của bạn:\n\n" +
+        question +
+        "\n\n🤖 Đây là bản HTML độc lập. Muốn mình trả lời được rất nhiều chủ đề như một AI thật, cần kết nối thêm AI API.";
+}
+
+function sendMessage(){
+
+    const text =
+        input.value.trim();
+
+    if(!text){
+        return;
+    }
+
+    addMessage(text,"user");
+
+    input.value = "";
+
+    input.focus();
+
+    showTyping();
+
+    setTimeout(function(){
+
+        hideTyping();
+
+        addMessage(
+            answer(text),
+            "bot"
+        );
+
+    },700);
+}
+
+send.addEventListener(
+    "click",
+    sendMessage
+);
+
+input.addEventListener(
+    "keydown",
+    function(event){
+
+        if(event.key === "Enter"){
+
+            event.preventDefault();
+
+            sendMessage();
+        }
+    }
+);
+
+clear.addEventListener(
+    "click",
+    function(){
+
+        chat.innerHTML = "";
+
+        addMessage(
+            "🔥 Xin chào! Mình là Xtinh iOS 🤖\nHãy hỏi mình bất cứ điều gì!",
+            "bot"
+        );
+    }
+);
+
+voiceBtn.addEventListener(
+    "click",
+    function(){
+
+        const SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+        if(!SpeechRecognition){
+
+            alert(
+                "Thiết bị hoặc trình duyệt này không hỗ trợ nhập bằng giọng nói."
+            );
+
+            return;
+        }
+
+        const recognition =
+            new SpeechRecognition();
+
+        recognition.lang = "vi-VN";
+
+        recognition.interimResults = false;
+
+        recognition.start();
+
+        recognition.onresult =
+            function(event){
+
+                input.value =
+                    event.results[0][0]
+                    .transcript;
+
+                input.focus();
+            };
+
+    }
+);
+
+addMessage(
+    "🔥 Xin chào! Mình là Xtinh iOS 🤖\nHãy hỏi mình bất cứ điều gì!",
+    "bot"
+);
+
+</script>
+
+</body>
+</html>
